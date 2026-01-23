@@ -3,6 +3,7 @@ from telegram.ext import (
     ApplicationBuilder, CommandHandler, MessageHandler,
     filters, ConversationHandler
 )
+from telegram.request import HTTPXRequest
 from bot_handlers import (
     start, main_menu, handle_question, handle_language
 )
@@ -26,7 +27,19 @@ def main():
         logger.error("Telegram token not found!")
         raise RuntimeError("Telegram token is missing")
 
-    application = ApplicationBuilder().token(token).build()
+    request = HTTPXRequest(
+        connect_timeout=20.0,
+        read_timeout=20.0,
+        write_timeout=20.0,
+        pool_timeout=20.0
+    )
+    application = (
+        ApplicationBuilder()
+        .token(token)
+        .request(request)
+        .get_updates_request(request)
+        .build()
+    )
 
     conv_handler = ConversationHandler(
         entry_points=[CommandHandler('start', start)],
@@ -40,6 +53,7 @@ def main():
     )
 
     application.add_handler(conv_handler)
+    application.add_error_handler(lambda update, context: logger.exception("Unhandled error", exc_info=context.error))
 
     logger.info("Starting bot...")
     application.run_polling()

@@ -17,6 +17,8 @@ python RAG_bot/bot_main.py
 2) Remove the corresponding language index folder
 3) Restart the bot
 
+The same `.env` file works for local and Docker because relative paths are resolved from the project root.
+
 ## Logging
 Logs use Python's default logging configuration and are printed to stdout. Watch logs for indexing errors or missing sources.
 

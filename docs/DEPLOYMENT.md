@@ -3,10 +3,21 @@
 ## Prerequisites
 - Docker and Docker Compose installed
 - `.env` file with `TELEGRAM_TOKEN` and `OPENAI_API_KEY`
+ - Optional: `ALT_SOURCES_PATH` and `ALT_INDEX_ROOT` (relative paths work everywhere)
 
 ## Build and Run
 ```bash
 docker-compose up -d --build
+```
+
+## Run Without Compose
+```bash
+docker build -t alt-admissions-bot:latest .
+docker rm -f alt-admissions-bot
+docker run -d --name alt-admissions-bot --env-file .env \
+  -v "$(pwd)/data:/app/data:ro" \
+  -v alt_admissions_faiss:/app/faiss_index \
+  alt-admissions-bot:latest
 ```
 
 ## Logs
@@ -28,8 +39,4 @@ docker-compose up -d --build
 ```
 
 ## Environment Overrides
-`docker-compose.yml` sets:
-- `ALT_SOURCES_PATH=/app/data/alt_sources.json`
-- `ALT_INDEX_ROOT=/app/faiss_index`
-
-You can override them in `.env` if needed.
+Use the same `.env` for local and Docker. Relative paths are resolved from the project root.

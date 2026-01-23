@@ -51,6 +51,7 @@ ALT_SOURCES_PATH=./data/alt_sources.json
 ALT_INDEX_ROOT=./faiss_index
 OPENAI_BASE_URL=
 ```
+Relative paths are resolved from the project root, so the same `.env` works locally and in Docker.
 
 ## Documentation
 - Overview: `docs/OVERVIEW.md`

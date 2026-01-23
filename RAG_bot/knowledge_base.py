@@ -6,8 +6,23 @@ from indexer import reindex_sources
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_SOURCES_PATH = os.getenv("ALT_SOURCES_PATH", "./data/alt_sources.json")
-DEFAULT_INDEX_ROOT = os.getenv("ALT_INDEX_ROOT", "./faiss_index")
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+def _resolve_path(path: str, default_path: str) -> str:
+    if not path:
+        return default_path
+    if os.path.isabs(path):
+        return path
+    return os.path.join(BASE_DIR, path)
+
+DEFAULT_SOURCES_PATH = _resolve_path(
+    os.getenv("ALT_SOURCES_PATH"),
+    os.path.join(BASE_DIR, "data", "alt_sources.json")
+)
+DEFAULT_INDEX_ROOT = _resolve_path(
+    os.getenv("ALT_INDEX_ROOT"),
+    os.path.join(BASE_DIR, "faiss_index")
+)
 
 def _load_sources(path: str):
     if not os.path.exists(path):

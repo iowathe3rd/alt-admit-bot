@@ -8,8 +8,6 @@ services:
       - .env
     environment:
       PYTHONUNBUFFERED: "1"
-      ALT_SOURCES_PATH: "/app/data/alt_sources.json"
-      ALT_INDEX_ROOT: "/app/faiss_index"
     volumes:
       - ./data:/app/data:ro
       - faiss_index:/app/faiss_index
