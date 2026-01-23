@@ -1,0 +1,32 @@
+[
+  {
+    "lang": "ru",
+    "category": "admission",
+    "question": "Какие документы нужны для поступления в ALT University?"
+  },
+  {
+    "lang": "ru",
+    "category": "fees",
+    "question": "Какова стоимость обучения и есть ли рассрочка?"
+  },
+  {
+    "lang": "en",
+    "category": "programs",
+    "question": "What undergraduate programs are offered at ALT University?"
+  },
+  {
+    "lang": "en",
+    "category": "scholarships",
+    "question": "What scholarships or discounts are available?"
+  },
+  {
+    "lang": "kk",
+    "category": "dorm",
+    "question": "Жатақхана бар ма және тұру шарттары қандай?"
+  },
+  {
+    "lang": "kk",
+    "category": "international",
+    "question": "Шетелдік талапкерлерге арналған қабылдау талаптары қандай?"
+  }
+]
