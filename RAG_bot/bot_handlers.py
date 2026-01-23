@@ -1,5 +1,6 @@
 from telegram import Update
 from telegram.ext import ContextTypes
+from asyncio import to_thread
 
 from bot_utils import (
     get_main_menu_keyboard,
@@ -9,6 +10,7 @@ from bot_utils import (
 from bot_config import (
     LANGUAGES,
     TOPIC_QUESTIONS,
+    TOPIC_HINTS,
     DEFAULT_LANG,
     MAIN_MENU,
     ASK_QUESTION,
@@ -68,6 +70,8 @@ async def handle_topic(update: Update, context: ContextTypes.DEFAULT_TYPE, topic
     lang = context.user_data.get('lang', DEFAULT_LANG)
     prompt_map = TOPIC_QUESTIONS.get(lang, TOPIC_QUESTIONS.get('en', {}))
     prompt = prompt_map.get(topic_key)
+    hint_map = TOPIC_HINTS.get(lang, TOPIC_HINTS.get('en', {}))
+    hint = hint_map.get(topic_key)
 
     if not prompt:
         await update.message.reply_text(
@@ -76,11 +80,14 @@ async def handle_topic(update: Update, context: ContextTypes.DEFAULT_TYPE, topic
         )
         return MAIN_MENU
 
+    if hint:
+        await update.message.reply_text(hint)
+
     await update.message.reply_text(LANGUAGES[lang]['processing'])
 
     try:
-        response = answer(prompt, lang=lang)
-        await update.message.reply_text(response, parse_mode="Markdown")
+        response = await to_thread(answer, prompt, lang, topic_key)
+        await update.message.reply_text(response)
     except Exception as exc:
         logger.error(f"Topic handler error: {exc}")
         await update.message.reply_text(
@@ -109,8 +116,8 @@ async def handle_question(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(LANGUAGES[lang]['processing'])
 
     try:
-        response = answer(text, lang=lang)
-        await update.message.reply_text(response, parse_mode="Markdown")
+        response = await to_thread(answer, text, lang, None)
+        await update.message.reply_text(response)
     except Exception as exc:
         logger.error(f"Question handler error: {exc}")
         await update.message.reply_text(

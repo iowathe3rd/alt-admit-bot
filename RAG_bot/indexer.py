@@ -2,6 +2,7 @@ import os
 import logging
 import bs4
 import tiktoken
+from time import sleep
 from dotenv import load_dotenv
 from langchain_community.document_loaders import WebBaseLoader, PyPDFLoader, TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -11,6 +12,14 @@ from langchain_core.documents import Document
 
 load_dotenv()
 logger = logging.getLogger(__name__)
+
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+def _resolve_index_root() -> str:
+    index_root = os.getenv("ALT_INDEX_ROOT", "./faiss_index")
+    if os.path.isabs(index_root):
+        return index_root
+    return os.path.join(BASE_DIR, index_root)
 
 def _clean_html(content: str) -> str:
     """Remove unnecessary HTML tags and scripts while preserving main content."""
@@ -28,6 +37,31 @@ def _count_tokens(text: str, model: str = "text-embedding-3-small") -> int:
         return len(encoding.encode(text))
     except:
         return len(text) // 4
+
+def _dedupe_documents(docs):
+    """Remove near-identical documents to reduce index noise."""
+    if not docs:
+        return docs
+    seen = set()
+    unique = []
+    for doc in docs:
+        normalized = " ".join(doc.page_content.split()).lower()
+        key = (doc.metadata.get("source"), normalized[:500])
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(doc)
+    removed = len(docs) - len(unique)
+    if removed:
+        logger.info(f"Removed {removed} duplicate documents")
+    return unique
+
+def _annotate_chunks(splits):
+    for i, split in enumerate(splits):
+        source = split.metadata.get("source", "unknown")
+        split.metadata.setdefault("chunk_index", i)
+        split.metadata.setdefault("chunk_id", f"{source}#chunk-{i}")
+    return splits
 
 def _validate_file_source(source: str) -> None:
     """Validate file source before processing."""
@@ -182,6 +216,7 @@ def reindex_sources(sources, index_dir: str) -> int:
         if not docs:
             raise ValueError("No documents were loaded")
 
+        docs = _dedupe_documents(docs)
         docs = _split_large_document(docs, max_tokens=250000)
 
         total_tokens = sum(_count_tokens(doc.page_content) for doc in docs)
@@ -195,6 +230,7 @@ def reindex_sources(sources, index_dir: str) -> int:
             separators=["\n\n", "\n", ". ", " ", ""]
         )
         splits = text_splitter.split_documents(docs)
+        splits = _annotate_chunks(splits)
 
         api_key = os.getenv("OPENAI_API_KEY")
         if not api_key:
@@ -234,6 +270,7 @@ def reindex_video_transcript(video_title: str, transcript: str, video_info: str 
             separators=["\n\n", "\n", ". ", " ", ""]
         )
         splits = text_splitter.split_documents(docs)
+        splits = _annotate_chunks(splits)
         
         if not splits:
             raise ValueError("No chunks were created after splitting")
@@ -276,7 +313,7 @@ def reindex_video_transcript(video_title: str, transcript: str, video_info: str 
         else:
             vector_store = FAISS.from_documents(splits, embeddings)
         
-        index_dir = "./faiss_index"
+        index_dir = _resolve_index_root()
         os.makedirs(index_dir, exist_ok=True)
 
         logger.info("💾 Saving vector store...")
@@ -307,6 +344,9 @@ def reindex(source: str) -> int:
                 logger.info(f"📥 Loading TXT file: {source}")
                 loader = TextLoader(source, encoding='utf-8', autodetect_encoding=True)
                 docs = loader.load()
+            
+            for doc in docs:
+                doc.metadata.setdefault("source", source)
         
         if not docs:
             raise ValueError("No documents were loaded")
@@ -314,6 +354,7 @@ def reindex(source: str) -> int:
         if not docs[0].page_content.strip():
             raise ValueError("No content found in the document")
         
+        docs = _dedupe_documents(docs)
         docs = _split_large_document(docs, max_tokens=250000)
         
         total_tokens = sum(_count_tokens(doc.page_content) for doc in docs)
@@ -331,10 +372,11 @@ def reindex(source: str) -> int:
             separators=["\n\n", "\n", ". ", " ", ""]
         )
         splits = text_splitter.split_documents(docs)
+        splits = _annotate_chunks(splits)
         logger.info(f"Created {len(splits)} chunks")
 
         embeddings = _init_embeddings(api_key)
-        index_dir = "./faiss_index"
+        index_dir = _resolve_index_root()
         return _build_vector_store(splits, embeddings, index_dir=index_dir)
         
     except Exception as e:
@@ -343,6 +385,8 @@ def reindex(source: str) -> int:
 
 def get_index_info(index_dir: str = "./faiss_index") -> dict:
     """Get information about the current index."""
+    if not os.path.isabs(index_dir):
+        index_dir = os.path.join(BASE_DIR, index_dir)
     if not os.path.exists(index_dir):
         return None
     
@@ -367,6 +411,8 @@ def get_index_info(index_dir: str = "./faiss_index") -> dict:
 def clear_index(index_dir: str = "./faiss_index") -> bool:
     """Clear the FAISS index."""
     try:
+        if not os.path.isabs(index_dir):
+            index_dir = os.path.join(BASE_DIR, index_dir)
         if os.path.exists(index_dir):
             for file in os.listdir(index_dir):
                 file_path = os.path.join(index_dir, file)

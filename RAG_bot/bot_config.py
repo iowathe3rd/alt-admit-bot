@@ -14,9 +14,9 @@ load_dotenv()
 LANGUAGES = {
     'en': {
         'welcome': (
-            "Welcome! I am ALT University Admissions Assistant.\n\n"
+            "Hi! I’m the ALT University admissions assistant.\n\n"
             "I can help with admissions, programs, requirements, fees, scholarships, "
-            "dormitory, and contacts. Use the buttons below or ask a question."
+            "dormitory, and contacts. Choose a topic below or ask a question."
         ),
         'ask_btn': "Ask a question",
         'admission_btn': "Admission",
@@ -27,21 +27,21 @@ LANGUAGES = {
         'international_btn': "International applicants",
         'contacts_btn': "Contacts",
         'lang_btn': "Change language",
-        'ask_prompt': "Please type your question:",
-        'processing': "Searching for the answer...",
-        'after_answer': "You can ask another question or choose a menu option.",
-        'invalid_input': "Please use the buttons below or type your question.",
-        'canceled': "Canceled.",
+        'ask_prompt': "What would you like to know? You can add degree, year, or country.",
+        'processing': "Checking the official info...",
+        'after_answer': "If you want, ask another question or pick a menu topic.",
+        'invalid_input': "Please choose a menu option or type your question.",
+        'canceled': "Cancelled.",
         'select_lang': "Select language:",
         'lang_changed': "Language changed to English",
         'cancel': "Cancel",
-        'error': "Error occurred"
+        'error': "Something went wrong"
     },
     'ru': {
         'welcome': (
-            "Привет! Я — AI-помощник приемной комиссии ALT University.\n\n"
+            "Привет! Я — помощник приемной комиссии ALT University.\n\n"
             "Помогаю с поступлением, программами, требованиями, оплатой, грантами, "
-            "общежитием и контактами. Используйте кнопки ниже или задайте вопрос."
+            "общежитием и контактами. Выберите тему ниже или задайте вопрос."
         ),
         'ask_btn': "Задать вопрос",
         'admission_btn': "Поступление",
@@ -52,10 +52,10 @@ LANGUAGES = {
         'international_btn': "Иностранным абитуриентам",
         'contacts_btn': "Контакты",
         'lang_btn': "Изменить язык",
-        'ask_prompt': "Пожалуйста, напишите ваш вопрос:",
-        'processing': "Ищу ответ...",
-        'after_answer': "Можете задать другой вопрос или выбрать пункт меню.",
-        'invalid_input': "Используйте кнопки ниже или задайте вопрос текстом.",
+        'ask_prompt': "Сформулируйте вопрос. Можно добавить программу, год или страну.",
+        'processing': "Проверяю официальную информацию...",
+        'after_answer': "Если хотите, задайте еще вопрос или выберите пункт меню.",
+        'invalid_input': "Выберите пункт меню или задайте вопрос текстом.",
         'canceled': "Отменено.",
         'select_lang': "Выберите язык:",
         'lang_changed': "Язык изменен на русский",
@@ -64,9 +64,9 @@ LANGUAGES = {
     },
     'kk': {
         'welcome': (
-            "Сәлем! Мен ALT University қабылдау комиссиясының AI-көмекшісімін.\n\n"
+            "Сәлем! Мен ALT University қабылдау комиссиясының көмекшісімін.\n\n"
             "Түсу, бағдарламалар, талаптар, оқу ақысы, гранттар, жатақхана және "
-            "байланыстар бойынша көмектесемін. Төмендегі батырмаларды пайдаланыңыз "
+            "байланыстар бойынша көмектесемін. Төменнен тақырып таңдаңыз "
             "немесе сұрақ қойыңыз."
         ),
         'ask_btn': "Сұрақ қою",
@@ -78,10 +78,10 @@ LANGUAGES = {
         'international_btn': "Шетелдік талапкерлер",
         'contacts_btn': "Байланыс",
         'lang_btn': "Тілді өзгерту",
-        'ask_prompt': "Сұрағыңызды жазыңыз:",
-        'processing': "Жауап іздеп жатырмын...",
-        'after_answer': "Тағы сұрақ қойыңыз немесе мәзірден таңдаңыз.",
-        'invalid_input': "Төмендегі батырмаларды қолданыңыз немесе сұрағыңызды жазыңыз.",
+        'ask_prompt': "Сұрағыңызды жазыңыз. Бағдарлама, жыл немесе елді қоса аласыз.",
+        'processing': "Ресми ақпаратты қарап жатырмын...",
+        'after_answer': "Қаласаңыз, тағы сұрақ қойыңыз немесе мәзірден таңдаңыз.",
+        'invalid_input': "Төменнен тақырып таңдаңыз немесе сұрағыңызды жазыңыз.",
         'canceled': "Болдырылмады.",
         'select_lang': "Тілді таңдаңыз:",
         'lang_changed': "Тіл қазақшаға ауыстырылды",
@@ -117,6 +117,36 @@ TOPIC_QUESTIONS = {
         'dorm': "Жатақхана бар ма, тұру шарттары қандай?",
         'international': "Шетелдік талапкерлерге арналған қабылдау талаптары қандай?",
         'contacts': "ALT University қабылдау комиссиясымен қалай байланысуға болады?"
+    }
+}
+
+TOPIC_HINTS = {
+    'en': {
+        'admission': "Tip: ask about required documents, deadlines, or entrance exams.",
+        'programs': "Tip: mention degree level and field (e.g., BSc, IT, Business).",
+        'fees': "Tip: ask about tuition per year, payment options, or discounts.",
+        'scholarships': "Tip: mention GPA, achievements, or eligibility criteria.",
+        'dorm': "Tip: ask about availability, price, and application steps.",
+        'international': "Tip: ask about visa support, language requirements, or deadlines.",
+        'contacts': "Tip: ask for phone, email, or office hours."
+    },
+    'ru': {
+        'admission': "Подсказка: уточните документы, сроки и вступительные.",
+        'programs': "Подсказка: укажите уровень и направление (бакалавриат, IT).",
+        'fees': "Подсказка: спросите про стоимость, рассрочку или скидки.",
+        'scholarships': "Подсказка: можно уточнить требования и критерии.",
+        'dorm': "Подсказка: спросите про наличие мест, цену и заявку.",
+        'international': "Подсказка: уточните визовые вопросы и языковые требования.",
+        'contacts': "Подсказка: запросите телефон, email или часы работы."
+    },
+    'kk': {
+        'admission': "Кеңес: құжаттар, мерзімдер және емтихандар туралы сұраңыз.",
+        'programs': "Кеңес: деңгей мен бағытты көрсетіңіз (бакалавриат, IT).",
+        'fees': "Кеңес: оқу ақысы, төлем нұсқалары немесе жеңілдіктер туралы сұраңыз.",
+        'scholarships': "Кеңес: талаптар мен іріктеу критерийлерін нақтылаңыз.",
+        'dorm': "Кеңес: орын саны, баға және өтініш беру туралы сұраңыз.",
+        'international': "Кеңес: виза және тіл талаптарын нақтылаңыз.",
+        'contacts': "Кеңес: телефон, email немесе жұмыс уақытын сұраңыз."
     }
 }
 
